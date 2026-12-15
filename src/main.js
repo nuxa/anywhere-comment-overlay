@@ -19,7 +19,15 @@ let userVisible = true;    // ホットキー/トレイでの表示ON/OFF
 let blockedBy = null;      // 検知したアンチチート対象のプロセス名
 let topTimer = null;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  // すでに起動中にもう一度 起動.bat / ショートカットを実行したら、設定画面を開く
+  app.on('second-instance', () => {
+    if (app.isReady()) openSettings();
+  });
+}
 
 function targetDisplay() {
   const displays = screen.getAllDisplays();
@@ -162,6 +170,7 @@ ipcMain.on('preview-settings', (_e, partial) => {
 });
 
 app.whenReady().then(() => {
+  if (!gotLock) return;
   settings = settingsStore.load();
 
   tray = new Tray(nativeImage.createFromPath(ICON));
