@@ -172,7 +172,8 @@ ipcMain.handle('save-settings', (_e, s) => {
 ipcMain.handle('get-defaults', () => DEFAULTS);
 
 // クリップボードにTwitchのURLがあれば、そのチャンネル名
-ipcMain.handle('clipboard-channel', () => Normalize.channelFromUrl(clipboard.readText()));
+// Electron 45 では clipboard.readText() が Promise を返す
+ipcMain.handle('clipboard-channel', async () => Normalize.channelFromUrl(await clipboard.readText()));
 
 // ---- Twitchログイン（フォロー中の配信一覧用） ----
 // トークンは Windows の資格情報で暗号化して保存する

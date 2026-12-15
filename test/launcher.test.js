@@ -26,3 +26,8 @@ test('設定画面のCSSで hidden 属性が display 指定に負けない', () 
   const css = fs.readFileSync(path.join(root, 'src/settings-ui/settings.css'), 'utf8');
   assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
+
+test('クリップボードは非同期APIとして await して読む（Electron 45〜）', () => {
+  const main = fs.readFileSync(path.join(root, 'src/main.js'), 'utf8');
+  assert.match(main, /await clipboard\.readText\(\)/);
+});

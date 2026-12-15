@@ -18,6 +18,8 @@ button#reset { background: #3a3a3d; }
 #msg { color: #00f593; min-height: 1em; }
 h3 { font-size: 14px; color: #bf94ff; margin: 16px 0 6px; }
 .suggest { background: #2a1a4a; border: 1px solid #9146ff; border-radius: 6px; padding: 8px 10px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.suggest span { flex: 1; }
+.suggest button { white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { background: #2f2f35; padding: 4px 10px; border-radius: 12px; font-size: 13px; }
 .chips button.current { background: #9146ff; }
