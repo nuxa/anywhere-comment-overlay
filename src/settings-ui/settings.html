@@ -9,9 +9,47 @@
 <body>
 <form id="f">
   <h2>チャンネル</h2>
-  <label>Twitchチャンネル名（twitch.tv/ の後ろ）
+  <div id="clipSuggest" class="suggest" hidden>
+    クリップボードに <b id="clipName"></b> のURLがあります
+    <button type="button" id="useClip">このチャンネルにする</button>
+  </div>
+  <label>Twitchチャンネル名（URLを貼ってもOK）
     <input name="channel" placeholder="例: stylishnoob4" autocomplete="off">
   </label>
+  <div id="recentBox" hidden>
+    <p class="hint">最近使ったチャンネル（クリックで切り替え）</p>
+    <div id="recent" class="chips"></div>
+  </div>
+
+  <h3>フォロー中の配信</h3>
+  <div id="followed">
+    <div data-state="noClient" hidden>
+      <p class="hint">フォロー中の配信一覧を使うには、下の「詳細設定」にTwitchのクライアントIDを入れて保存してください。</p>
+    </div>
+    <div data-state="loggedOut" hidden>
+      <button type="button" id="login">Twitchでログイン</button>
+      <p class="hint">ブラウザが開くので、表示されたコードを入力して承認してください。</p>
+    </div>
+    <div data-state="waiting" hidden>
+      <p>ブラウザで次のコードを入力してください：<b id="userCode" class="code"></b></p>
+      <p class="hint">承認すると自動で一覧が表示されます。</p>
+      <button type="button" id="cancelLogin" class="sub">キャンセル</button>
+    </div>
+    <div data-state="loggedIn" hidden>
+      <div class="row">
+        <button type="button" id="refreshFollowed" class="sub">一覧を更新</button>
+        <button type="button" id="logout" class="sub">ログアウト</button>
+      </div>
+      <ul id="followedList" class="streams"></ul>
+    </div>
+    <p id="followedMsg" class="error"></p>
+  </div>
+  <details>
+    <summary>詳細設定</summary>
+    <label>TwitchクライアントID（dev.twitch.tv で登録した公開クライアント）
+      <input name="twitchClientId" autocomplete="off" spellcheck="false">
+    </label>
+  </details>
 
   <h2>見た目</h2>
   <label>コメントの透過率 <output data-for="transparencyPct"></output>%

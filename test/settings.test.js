@@ -57,3 +57,25 @@ test('透過率と不透明度を相互に変換できる', () => {
 test('複数行の入力は空行を除いて配列にする', () => {
   assert.deepEqual(N.lines('a\r\n\n  b \n'), ['a', 'b']);
 });
+
+test('クリップボードのTwitch URLからチャンネル名を取り出す', () => {
+  assert.equal(N.channelFromUrl('https://www.twitch.tv/StylishNoob4'), 'stylishnoob4');
+  assert.equal(N.channelFromUrl('twitch.tv/foo_bar?sr=a'), 'foo_bar');
+  assert.equal(N.channelFromUrl('https://m.twitch.tv/foo/videos'), 'foo');
+  assert.equal(N.channelFromUrl('https://www.twitch.tv/directory/category/x'), null);
+  assert.equal(N.channelFromUrl('https://www.youtube.com/watch?v=x'), null);
+  assert.equal(N.channelFromUrl('ただの文章 twitch.tv/foo'), null);
+  assert.equal(N.channelFromUrl(''), null);
+});
+
+test('最近使ったチャンネルは新しい順・重複なし・最大件数まで', () => {
+  assert.deepEqual(N.pushRecent(['a', 'b', 'c'], 'b'), ['b', 'a', 'c']);
+  assert.deepEqual(N.pushRecent(['a', 'b'], 'C', 2), ['c', 'a']);
+  assert.deepEqual(N.pushRecent(undefined, 'x'), ['x']);
+  assert.deepEqual(N.pushRecent(['a'], ''), ['a']);
+});
+
+test('フォロー一覧用のクライアントIDが初期値に入っている', () => {
+  assert.ok(DEFAULTS.twitchClientId.length > 10);
+  assert.deepEqual(DEFAULTS.recentChannels, []);
+});

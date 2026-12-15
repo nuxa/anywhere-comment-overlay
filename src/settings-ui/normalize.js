@@ -8,6 +8,22 @@ const SettingsNormalize = {
       .replace(/[/?#].*$/, '')
       .toLowerCase();
   },
+  // クリップボードの文字がTwitchチャンネルのURLなら、チャンネル名を返す（違えば null）
+  channelFromUrl(text) {
+    const m = String(text || '').trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})(?:[/?#]|$)/i);
+    if (!m) return null;
+    const name = m[1].toLowerCase();
+    // チャンネルではないTwitchのページ
+    const RESERVED = ['directory', 'videos', 'settings', 'search', 'downloads', 'turbo', 'subscriptions',
+      'inventory', 'wallet', 'drops', 'friends', 'messages', 'payments', 'prime', 'jobs', 'p', 'store'];
+    return RESERVED.includes(name) ? null : name;
+  },
+  // 最近使ったチャンネル：先頭に追加、重複を除き、最大 max 件
+  pushRecent(list, channel, max = 10) {
+    const ch = String(channel || '').toLowerCase();
+    const rest = (list || []).filter((c) => c && c !== ch);
+    return (ch ? [ch, ...rest] : rest).slice(0, max);
+  },
   // テキストエリアの複数行 → 空行を除いた配列
   lines(text) {
     return String(text || '').split(/\r?\n/).map((v) => v.trim()).filter(Boolean);

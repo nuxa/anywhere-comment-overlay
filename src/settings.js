@@ -4,6 +4,9 @@ const path = require('path');
 
 const DEFAULTS = {
   channel: '',
+  recentChannels: [],      // 最近使ったチャンネル（新しい順）
+  // フォロー中一覧用。dev.twitch.tv で登録した公開クライアントのID（秘密情報ではない）
+  twitchClientId: 'bq9gzrr0955aktfxjamn4vs5zwrme5',
   display: 0,              // モニター番号（0から）
   fontSize: 36,
   durationSec: 6,          // 1コメントが画面を横切る秒数

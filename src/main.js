@@ -2,8 +2,12 @@
 // ゲームのプロセスには一切触れない（注入・フックなし）。
 const {
   app, BrowserWindow, screen, globalShortcut, ipcMain, Tray, Menu, nativeImage, Notification,
+  clipboard, shell, safeStorage,
 } = require('electron');
+const fs = require('fs');
 const path = require('path');
+const Normalize = require('./settings-ui/normalize');
+const TwitchAuth = require('./twitch-auth');
 const { DEFAULTS, createStore } = require('./settings');
 const settingsStore = createStore(() => app.getPath('userData'));
 const ProcessGuard = require('./process-guard');
@@ -154,7 +158,9 @@ ipcMain.handle('get-displays', () => screen.getAllDisplays().map((d, i) => ({
 })));
 ipcMain.handle('save-settings', (_e, s) => {
   const { demo, ...rest } = s || {};
+  rest.recentChannels = Normalize.pushRecent(settings.recentChannels, rest.channel);
   settings = settingsStore.save(rest);
+  if (!twitchAuth || twitchAuth.clientId !== settings.twitchClientId) twitchAuth = makeAuth();
   guard.setNames(settings.autoStopForAntiCheat ? settings.blockedProcesses : []);
   guard.check();
   recreateOverlay();
@@ -164,6 +170,56 @@ ipcMain.handle('save-settings', (_e, s) => {
   return settings;
 });
 ipcMain.handle('get-defaults', () => DEFAULTS);
+
+// クリップボードにTwitchのURLがあれば、そのチャンネル名
+ipcMain.handle('clipboard-channel', () => Normalize.channelFromUrl(clipboard.readText()));
+
+// ---- Twitchログイン（フォロー中の配信一覧用） ----
+// トークンは Windows の資格情報で暗号化して保存する
+const tokenFile = () => path.join(app.getPath('userData'), 'twitch-token.bin');
+function loadToken() {
+  try {
+    const buf = fs.readFileSync(tokenFile());
+    const json = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(buf) : buf.toString('utf8');
+    return JSON.parse(json);
+  } catch { return null; }
+}
+function saveToken(t) {
+  try {
+    if (!t) { fs.rmSync(tokenFile(), { force: true }); return; }
+    const json = JSON.stringify(t);
+    fs.writeFileSync(tokenFile(), safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(json) : json);
+  } catch (e) { console.error('token save failed', e.message); }
+}
+let twitchAuth = null;
+let loginAttempt = 0;
+function makeAuth() {
+  return new TwitchAuth({ clientId: settings.twitchClientId, loadToken, saveToken });
+}
+
+ipcMain.handle('twitch-status', () => ({
+  hasClientId: !!settings.twitchClientId,
+  loggedIn: !!(twitchAuth && twitchAuth.isLoggedIn()),
+}));
+ipcMain.handle('twitch-login', async (e) => {
+  const attempt = ++loginAttempt;
+  const login = await twitchAuth.startDeviceLogin();
+  shell.openExternal(login.verificationUri);
+  // 承認待ちは裏で続け、結果を設定画面に知らせる
+  twitchAuth.waitForApproval(login, undefined, () => attempt !== loginAttempt)
+    .then((ok) => { if (ok && !e.sender.isDestroyed()) e.sender.send('twitch-login-result', { ok: true }); })
+    .catch((err) => { if (!e.sender.isDestroyed()) e.sender.send('twitch-login-result', { ok: false, error: err.message }); });
+  return { userCode: login.userCode, verificationUri: login.verificationUri };
+});
+ipcMain.handle('twitch-cancel-login', () => { loginAttempt++; });
+ipcMain.handle('twitch-logout', () => { twitchAuth.logout(); });
+ipcMain.handle('twitch-followed', async () => {
+  try {
+    return { ok: true, streams: await twitchAuth.followedLive() };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
 // 設定画面でスライダーを動かしている間、保存せずにオーバーレイへ即反映する
 ipcMain.on('preview-settings', (_e, partial) => {
   if (overlay) overlay.webContents.send('preview-settings', partial);
@@ -172,6 +228,7 @@ ipcMain.on('preview-settings', (_e, partial) => {
 app.whenReady().then(() => {
   if (!gotLock) return;
   settings = settingsStore.load();
+  twitchAuth = makeAuth();
 
   tray = new Tray(nativeImage.createFromPath(ICON));
   tray.on('click', openSettings);
