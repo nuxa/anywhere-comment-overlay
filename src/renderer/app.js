@@ -16,8 +16,7 @@
   drawArea();
 
   const onMessage = (m) => {
-    const plain = m.parts.map((p) => p.text ?? p.alt).join('').toLowerCase();
-    if (ngWords.some((w) => plain.includes(w))) return;
+    if (Danmaku.isNg(m, ngWords)) return;
     if (config.thirdPartyEmotes && config.showEmotes) m.parts = emotes.apply(m.parts);
     danmaku.add(m);
   };

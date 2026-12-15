@@ -8,7 +8,7 @@ let current = {};
 function fill(s) {
   current = s;
   form.channel.value = s.channel || '';
-  form.transparencyPct.value = Math.round((1 - (s.opacity ?? 1)) * 100);
+  form.transparencyPct.value = SettingsNormalize.opacityToTransparency(s.opacity);
   for (const k of NUM_FIELDS) form[k].value = s[k];
   for (const k of BOOL_FIELDS) form[k].checked = !!s[k];
   for (const k of LIST_FIELDS) form[k].value = (s[k] || []).join('\n');
@@ -17,11 +17,11 @@ function fill(s) {
 
 function read() {
   const s = { ...current };
-  s.channel = form.channel.value.trim().replace(/^.*twitch\.tv\//, '').replace(/[/?#].*$/, '').toLowerCase();
-  s.opacity = 1 - Number(form.transparencyPct.value) / 100;
+  s.channel = SettingsNormalize.channel(form.channel.value);
+  s.opacity = SettingsNormalize.transparencyToOpacity(form.transparencyPct.value);
   for (const k of NUM_FIELDS) s[k] = Number(form[k].value);
   for (const k of BOOL_FIELDS) s[k] = form[k].checked;
-  for (const k of LIST_FIELDS) s[k] = form[k].value.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+  for (const k of LIST_FIELDS) s[k] = SettingsNormalize.lines(form[k].value);
   return s;
 }
 

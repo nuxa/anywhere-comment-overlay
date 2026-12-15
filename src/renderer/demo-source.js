@@ -14,3 +14,4 @@ class DemoSource {
     }, 1000 / this.rate);
   }
 }
+if (typeof module !== 'undefined') module.exports = DemoSource;

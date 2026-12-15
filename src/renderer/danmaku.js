@@ -92,6 +92,13 @@ class Danmaku {
     anim.oncancel = () => { el.remove(); };
   }
 
+  // NGワード（小文字化済み）を含むコメントか
+  static isNg(msg, ngWords) {
+    if (!ngWords || ngWords.length === 0) return false;
+    const plain = msg.parts.map((p) => p.text ?? p.alt).join('').toLowerCase();
+    return ngWords.some((w) => plain.includes(w));
+  }
+
   // 追いつき衝突しない最初のレーンを探す
   pickLane(now, speed, W) {
     let best = 0, bestTime = Infinity;
@@ -107,3 +114,4 @@ class Danmaku {
     return best;
   }
 }
+if (typeof module !== 'undefined') module.exports = Danmaku;

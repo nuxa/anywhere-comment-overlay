@@ -73,3 +73,4 @@ class ThirdPartyEmotes {
     return out;
   }
 }
+if (typeof module !== 'undefined') module.exports = ThirdPartyEmotes;

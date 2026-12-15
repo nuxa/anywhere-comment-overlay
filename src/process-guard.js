@@ -29,13 +29,23 @@ class ProcessGuard {
     execFile('tasklist', ['/fo', 'csv', '/nh'], { windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
       (err, stdout) => {
         if (err) return;
-        const running = new Set(
-          stdout.split(/\r?\n/).map((l) => (l.match(/^"([^"]+)"/) || [])[1]).filter(Boolean)
-            .map((n) => n.toLowerCase())
-        );
-        const hit = this.names.find((n) => running.has(n)) || null;
-        this.update(hit);
+        this.update(ProcessGuard.findBlocked(ProcessGuard.parseTasklist(stdout), this.names));
       });
+  }
+
+  // tasklist /fo csv /nh の出力から、プロセス名（小文字）の集合を作る
+  static parseTasklist(stdout) {
+    return new Set(
+      String(stdout).split(/\r?\n/)
+        .map((l) => (l.match(/^"([^"]+)"/) || [])[1])
+        .filter(Boolean)
+        .map((n) => n.toLowerCase())
+    );
+  }
+
+  // 監視対象のうち、動いている最初のプロセス名を返す（なければ null）
+  static findBlocked(running, names) {
+    return (names || []).map((n) => n.trim().toLowerCase()).find((n) => n && running.has(n)) || null;
   }
 
   update(hit) {

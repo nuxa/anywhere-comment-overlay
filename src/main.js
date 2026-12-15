@@ -4,11 +4,12 @@ const {
   app, BrowserWindow, screen, globalShortcut, ipcMain, Tray, Menu, nativeImage, Notification,
 } = require('electron');
 const path = require('path');
-const settingsStore = require('./settings');
+const { DEFAULTS, createStore } = require('./settings');
+const settingsStore = createStore(() => app.getPath('userData'));
 const ProcessGuard = require('./process-guard');
 
 const isDemo = process.argv.includes('--demo');
-const ICON = path.join(__dirname, '..', 'assets', 'icon32.png');
+const ICON = path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon32.png');
 
 let settings;
 let overlay = null;        // オーバーレイのウィンドウ
@@ -154,7 +155,7 @@ ipcMain.handle('save-settings', (_e, s) => {
   }
   return settings;
 });
-ipcMain.handle('get-defaults', () => settingsStore.DEFAULTS);
+ipcMain.handle('get-defaults', () => DEFAULTS);
 // 設定画面でスライダーを動かしている間、保存せずにオーバーレイへ即反映する
 ipcMain.on('preview-settings', (_e, partial) => {
   if (overlay) overlay.webContents.send('preview-settings', partial);

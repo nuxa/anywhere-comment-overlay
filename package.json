@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "demo": "electron . --demo"
+    "demo": "electron . --demo",
+    "test": "node --test \"test/**/*.test.js\""
   },
   "devDependencies": {
     "electron": "^45.7.0"

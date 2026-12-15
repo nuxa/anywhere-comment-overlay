@@ -1,5 +1,4 @@
 // 設定の読み書き。保存先は %APPDATA%\comment-overlay\settings.json
-const { app } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -24,24 +23,33 @@ const DEFAULTS = {
   demoRatePerSec: 5,
 };
 
-function filePath() {
-  return path.join(app.getPath('userData'), 'settings.json');
-}
-
-function load() {
-  try {
-    const saved = JSON.parse(fs.readFileSync(filePath(), 'utf8'));
-    return { ...DEFAULTS, ...saved };
-  } catch {
-    return { ...DEFAULTS };
+// 保存されていない項目は初期値で埋める。配列は毎回コピーして初期値を汚さない
+function withDefaults(s) {
+  const merged = { ...DEFAULTS, ...(s || {}) };
+  for (const k of Object.keys(DEFAULTS)) {
+    if (Array.isArray(DEFAULTS[k])) merged[k] = Array.isArray(merged[k]) ? [...merged[k]] : [...DEFAULTS[k]];
   }
-}
-
-function save(s) {
-  const merged = { ...DEFAULTS, ...s };
-  fs.mkdirSync(path.dirname(filePath()), { recursive: true });
-  fs.writeFileSync(filePath(), JSON.stringify(merged, null, 2), 'utf8');
   return merged;
 }
 
-module.exports = { DEFAULTS, load, save, filePath };
+function createStore(dir) {
+  const filePath = () => path.join(typeof dir === 'function' ? dir() : dir, 'settings.json');
+  return {
+    filePath,
+    load() {
+      try {
+        return withDefaults(JSON.parse(fs.readFileSync(filePath(), 'utf8')));
+      } catch {
+        return withDefaults();
+      }
+    },
+    save(s) {
+      const merged = withDefaults(s);
+      fs.mkdirSync(path.dirname(filePath()), { recursive: true });
+      fs.writeFileSync(filePath(), JSON.stringify(merged, null, 2), 'utf8');
+      return merged;
+    },
+  };
+}
+
+module.exports = { DEFAULTS, withDefaults, createStore };
