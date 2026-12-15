@@ -1,10 +1,10 @@
-﻿# デスクトップとスタートメニューに「コメントオーバーレイ」のショートカットを作る。
+﻿# デスクトップとスタートメニューに「どこでもコメントオーバーレイ」のショートカットを作る。
 # 中身は 起動.bat を最小化で実行するだけ。アイコンは assets\icon.ico。
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $bat  = Join-Path $root '起動.bat'
 $icon = Join-Path $root 'assets\icon.ico'
-$name = 'コメントオーバーレイ.lnk'
+$name = 'どこでもコメントオーバーレイ.lnk'
 
 $targets = @(
   [Environment]::GetFolderPath('Desktop'),
@@ -25,5 +25,5 @@ foreach ($dir in $targets) {
   Write-Host "作成: $path"
 }
 Write-Host ''
-Write-Host 'デスクトップの「コメントオーバーレイ」を右クリック → 「タスクバーにピン留めする」で固定できます。'
+Write-Host 'デスクトップの「どこでもコメントオーバーレイ」を右クリック → 「タスクバーにピン留めする」で固定できます。'
 Write-Host '（Windows 11 では「その他のオプションを確認」の中にある場合があります）'

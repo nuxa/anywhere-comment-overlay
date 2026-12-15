@@ -140,7 +140,7 @@ function openSettings() {
   if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 560, height: 820,
-    title: 'コメントオーバーレイ 設定',
+    title: 'どこでもコメントオーバーレイ 設定',
     icon: ICON,
     autoHideMenuBar: true,
     webPreferences: {
@@ -158,13 +158,13 @@ function openSettings() {
 }
 
 function notify(body) {
-  if (Notification.isSupported()) new Notification({ title: 'コメントオーバーレイ', body, icon: ICON }).show();
+  if (Notification.isSupported()) new Notification({ title: 'どこでもコメントオーバーレイ', body, icon: ICON }).show();
 }
 
 function updateTray() {
   if (!tray) return;
   const state = blockedBy ? `停止中（${blockedBy} を検知）` : userVisible ? '表示中' : '非表示';
-  tray.setToolTip('コメントオーバーレイ: ' + state);
+  tray.setToolTip('どこでもコメントオーバーレイ: ' + state);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: state, enabled: false },
     { type: 'separator' },

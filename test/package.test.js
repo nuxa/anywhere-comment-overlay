@@ -43,10 +43,10 @@ test('設定の保存先フォルダ名を固定している（productName変更
   assert.match(main, /setPath\('userData', path\.join\(app\.getPath\('appData'\), 'comment-overlay'\)\)/);
 });
 
-test('アプリ名は「コメントオーバーレイ」で統一し、exeのファイル名は英数字', () => {
-  assert.equal(pkg.productName, 'コメントオーバーレイ');
-  assert.equal(pkg.build.productName, 'コメントオーバーレイ');
-  assert.equal(pkg.build.nsis.shortcutName, 'コメントオーバーレイ');
+test('アプリ名は「どこでもコメントオーバーレイ」で統一し、exeのファイル名は英数字', () => {
+  assert.equal(pkg.productName, 'どこでもコメントオーバーレイ');
+  assert.equal(pkg.build.productName, 'どこでもコメントオーバーレイ');
+  assert.equal(pkg.build.nsis.shortcutName, 'どこでもコメントオーバーレイ');
   assert.match(pkg.build.executableName, /^[A-Za-z0-9_-]+$/);
   assert.match(pkg.build.artifactName, /^[A-Za-z0-9_${}.-]+$/);
 });
