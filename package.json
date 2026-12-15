@@ -28,7 +28,7 @@
   "build": {
     "appId": "io.github.nuxa.comment-overlay",
     "productName": "どこでもコメントオーバーレイ",
-    "artifactName": "CommentOverlay-Setup-${version}.${ext}",
+    "artifactName": "AnywhereCommentOverlay-Setup-${version}.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -67,6 +67,6 @@
         "releaseType": "draft"
       }
     ],
-    "executableName": "CommentOverlay"
+    "executableName": "AnywhereCommentOverlay"
   }
 }

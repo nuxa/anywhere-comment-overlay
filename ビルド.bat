@@ -1,5 +1,5 @@
 @echo off
-rem Build the Windows installer (dist\CommentOverlay-Setup-<version>.exe).
+rem Build the Windows installer (dist\AnywhereCommentOverlay-Setup-<version>.exe).
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (

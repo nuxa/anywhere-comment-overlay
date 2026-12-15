@@ -10,7 +10,7 @@
 
 ## インストール
 
-1. [Releases](https://github.com/nuxa/comment-overlay/releases) から `CommentOverlay-Setup-x.y.z.exe` をダウンロード
+1. [Releases](https://github.com/nuxa/comment-overlay/releases) から `AnywhereCommentOverlay-Setup-x.y.z.exe` をダウンロード
 2. 実行してインストール
    - 「WindowsによってPCが保護されました」と出た場合は「詳細情報」→「実行」を押してください（個人開発でコード署名をしていないため表示されます）
 3. デスクトップの「どこでもコメントオーバーレイ」から起動
