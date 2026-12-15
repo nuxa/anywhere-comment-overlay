@@ -1,15 +1,71 @@
 {
   "name": "comment-overlay",
-  "version": "0.2.0",
-  "description": "Twitchのコメントをゲーム画面の上に右から左へ流す透過オーバーレイ",
+  "productName": "Comment Overlay",
+  "version": "0.3.0",
+  "description": "ゲーム画面の上に配信チャットのコメントを右から左へ流す透過オーバーレイ（Twitch対応）",
   "main": "src/main.js",
-  "private": true,
+  "author": "nuxa",
+  "license": "MIT",
+  "homepage": "https://github.com/nuxa/comment-overlay",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nuxa/comment-overlay.git"
+  },
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
-    "electron": "^45.7.0"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.nuxa.comment-overlay",
+    "productName": "Comment Overlay",
+    "artifactName": "CommentOverlay-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Comment Overlay",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "nuxa",
+        "repo": "comment-overlay",
+        "releaseType": "draft"
+      }
+    ]
   }
 }

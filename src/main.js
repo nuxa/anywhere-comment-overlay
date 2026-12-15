@@ -13,6 +13,43 @@ const settingsStore = createStore(() => app.getPath('userData'));
 const ProcessGuard = require('./process-guard');
 
 const isDemo = process.argv.includes('--demo');
+
+// productName を付けても設定の保存先が変わらないよう、フォルダ名を固定する
+// （%APPDATA%\comment-overlay）
+app.setPath('userData', path.join(app.getPath('appData'), 'comment-overlay'));
+// 通知やタスクバーでのアプリの識別子（インストーラーの appId と合わせる）
+if (process.platform === 'win32') app.setAppUserModelId('io.github.nuxa.comment-overlay');
+
+// ---- 自動アップデート（インストーラー版のみ。GitHub Releases を見る） ----
+let autoUpdater = null;
+function setupAutoUpdate() {
+  if (!app.isPackaged) return;
+  try {
+    ({ autoUpdater } = require('electron-updater'));
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('update-downloaded', (info) => {
+      notify(`新しいバージョン ${info.version} を準備しました。次に終了したときに更新されます。`);
+    });
+    autoUpdater.on('error', (err) => console.error('[update]', err.message));
+    autoUpdater.checkForUpdates().catch(() => {});
+    // 起動しっぱなしでも6時間ごとに確認
+    setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000);
+  } catch (e) {
+    console.error('[update] unavailable', e.message);
+  }
+}
+async function checkUpdateManually() {
+  if (!autoUpdater) { notify('アップデート確認はインストーラー版でのみ使えます。'); return; }
+  try {
+    const r = await autoUpdater.checkForUpdates();
+    const latest = r && r.updateInfo && r.updateInfo.version;
+    if (!latest || latest === app.getVersion()) notify(`最新版です（${app.getVersion()}）`);
+    else notify(`新しいバージョン ${latest} をダウンロードしています…`);
+  } catch (e) {
+    notify('アップデートを確認できませんでした: ' + e.message);
+  }
+}
 const ICON = path.join(__dirname, '..', 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon32.png');
 
 let settings;
@@ -134,6 +171,7 @@ function updateTray() {
     { label: '表示 ON/OFF（Ctrl+Shift+F10）', click: toggleVisible, enabled: !blockedBy },
     { label: '統計表示 ON/OFF（Ctrl+Shift+F11）', click: () => overlay && overlay.webContents.send('toggle-stats'), enabled: !!overlay },
     { label: '設定…', click: openSettings },
+    { label: `アップデートを確認（現在 ${app.getVersion()}）`, click: checkUpdateManually },
     { type: 'separator' },
     { label: '終了（Ctrl+Shift+F12）', click: () => app.quit() },
   ]));
@@ -238,6 +276,7 @@ app.whenReady().then(() => {
   guard.setNames(settings.autoStopForAntiCheat ? settings.blockedProcesses : []);
   guard.start();
   createOverlay();
+  setupAutoUpdate();
 
   // 初回（チャンネル未設定）は設定画面を開く
   if (!settings.channel && !isDemo) openSettings();
