@@ -1,4 +1,4 @@
-# Comment Overlay
+# コメントオーバーレイ
 
 ゲーム画面の上に、配信チャットのコメントを右から左へ流す Windows 用の透過オーバーレイです（現在は Twitch に対応）。
 
@@ -13,7 +13,7 @@
 1. [Releases](https://github.com/nuxa/comment-overlay/releases) から `CommentOverlay-Setup-x.y.z.exe` をダウンロード
 2. 実行してインストール
    - 「WindowsによってPCが保護されました」と出た場合は「詳細情報」→「実行」を押してください（個人開発でコード署名をしていないため表示されます）
-3. デスクトップの「Comment Overlay」から起動
+3. デスクトップの「コメントオーバーレイ」から起動
 
 新しいバージョンが出ると自動でダウンロードされ、次にアプリを終了したときに更新されます。
 
