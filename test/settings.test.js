@@ -61,6 +61,8 @@ test('複数行の入力は空行を除いて配列にする', () => {
 test('クリップボードのTwitch URLからチャンネル名を取り出す', () => {
   assert.equal(N.channelFromUrl('https://www.twitch.tv/StylishNoob4'), 'stylishnoob4');
   assert.equal(N.channelFromUrl('twitch.tv/foo_bar?sr=a'), 'foo_bar');
+  assert.equal(N.channelFromUrl('https://www.twitch.tv/cr_vanilla'), 'cr_vanilla');
+  assert.equal(N.channelFromUrl('https://www.twitch.tv/sen10ce3\r\n'), 'sen10ce3');
   assert.equal(N.channelFromUrl('https://m.twitch.tv/foo/videos'), 'foo');
   assert.equal(N.channelFromUrl('https://www.twitch.tv/directory/category/x'), null);
   assert.equal(N.channelFromUrl('https://www.youtube.com/watch?v=x'), null);

@@ -94,6 +94,8 @@ async function checkClipboard() {
   if (show) document.getElementById('clipName').textContent = clipChannel;
 }
 window.addEventListener('focus', checkClipboard);
+// フォーカスの出入りに頼らず、設定画面を開いている間は1秒ごとに確認する
+setInterval(checkClipboard, 1000);
 document.getElementById('useClip').addEventListener('click', () => {
   if (clipChannel) selectChannel(clipChannel);
   document.getElementById('clipSuggest').hidden = true;
