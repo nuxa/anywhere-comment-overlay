@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const bats = fs.readdirSync(root).filter((f) => f.endsWith('.bat'));
+
+test('batファイルはすべてCRLF改行（cmd.exeで正しく動くように）', () => {
+  assert.ok(bats.length >= 4);
+  for (const f of bats) {
+    const s = fs.readFileSync(path.join(root, f), 'latin1');
+    assert.ok(!/[^\r]\n/.test(s), `${f} にLFだけの改行がある`);
+  }
+});
+
+test('起動.bat は Electron本体がなければダウンロードしてから起動する', () => {
+  const s = fs.readFileSync(path.join(root, '起動.bat'), 'latin1');
+  const download = s.indexOf('node "node_modules\\electron\\install.js"');
+  const launch = s.indexOf('start "" "node_modules\\electron\\dist\\electron.exe"');
+  assert.ok(download > 0, 'install.js を実行していない');
+  assert.ok(launch > download, '起動より前にダウンロードしていない');
+});

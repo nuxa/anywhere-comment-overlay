@@ -11,7 +11,7 @@ if errorlevel 1 (
 )
 
 set NEED_INSTALL=0
-if not exist "node_modules\electron\dist\electron.exe" set NEED_INSTALL=1
+if not exist "node_modules\electron\install.js" set NEED_INSTALL=1
 if not exist "node_modules\.pkg-installed.json" set NEED_INSTALL=1
 if exist "node_modules\.pkg-installed.json" (
   fc /b package.json "node_modules\.pkg-installed.json" >nul 2>nul || set NEED_INSTALL=1
@@ -26,6 +26,17 @@ if "%NEED_INSTALL%"=="1" (
     exit /b 1
   )
   copy /y package.json "node_modules\.pkg-installed.json" >nul
+)
+
+rem Recent Electron versions no longer download its binary during "npm install". Fetch it here if missing.
+if not exist "node_modules\electron\dist\electron.exe" (
+  echo Downloading Electron. This takes a minute only the first time...
+  node "node_modules\electron\install.js"
+  if errorlevel 1 (
+    echo Electron download failed.
+    pause
+    exit /b 1
+  )
 )
 
 start "" "node_modules\electron\dist\electron.exe" . %*
