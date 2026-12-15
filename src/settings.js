@@ -1,4 +1,4 @@
-// 設定の読み書き。保存先は %APPDATA%\comment-overlay\settings.json
+// 設定の読み書き。保存先は %APPDATA%\anywhere-comment-overlay\settings.json
 const fs = require('fs');
 const path = require('path');
 
@@ -55,4 +55,19 @@ function createStore(dir) {
   };
 }
 
-module.exports = { DEFAULTS, withDefaults, createStore };
+// 設定フォルダの名前を変えたとき、古いフォルダの中身を一度だけ引き継ぐ
+function migrateDir(oldDir, newDir) {
+  try {
+    if (fs.existsSync(newDir) || !fs.existsSync(oldDir)) return false;
+    fs.mkdirSync(newDir, { recursive: true });
+    for (const f of ['settings.json', 'twitch-token.bin']) {
+      const src = path.join(oldDir, f);
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(newDir, f));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+module.exports = { DEFAULTS, withDefaults, createStore, migrateDir };

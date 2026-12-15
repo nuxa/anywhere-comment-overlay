@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { DEFAULTS, withDefaults, createStore } = require('../src/settings.js');
+const { DEFAULTS, withDefaults, createStore, migrateDir } = require('../src/settings.js');
 const N = require('../src/settings-ui/normalize.js');
 
 test('保存ファイルがないときは初期値', () => {
@@ -80,4 +80,26 @@ test('最近使ったチャンネルは新しい順・重複なし・最大件�
 test('フォロー一覧用のクライアントIDが初期値に入っている', () => {
   assert.ok(DEFAULTS.twitchClientId.length > 10);
   assert.deepEqual(DEFAULTS.recentChannels, []);
+});
+
+test('旧フォルダの設定とログイン情報を新フォルダへ一度だけ引き継ぐ', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'co-'));
+  const oldDir = path.join(base, 'comment-overlay');
+  const newDir = path.join(base, 'anywhere-comment-overlay');
+  fs.mkdirSync(oldDir);
+  fs.writeFileSync(path.join(oldDir, 'settings.json'), '{"channel":"foo"}');
+  fs.writeFileSync(path.join(oldDir, 'twitch-token.bin'), 'x');
+  assert.equal(migrateDir(oldDir, newDir), true);
+  assert.equal(createStore(newDir).load().channel, 'foo');
+  assert.ok(fs.existsSync(path.join(newDir, 'twitch-token.bin')));
+  // 2回目は何もしない（新しい設定を上書きしない）
+  fs.writeFileSync(path.join(oldDir, 'settings.json'), '{"channel":"old"}');
+  assert.equal(migrateDir(oldDir, newDir), false);
+  assert.equal(createStore(newDir).load().channel, 'foo');
+});
+
+test('旧フォルダがなければ何もしない', () => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'co-'));
+  assert.equal(migrateDir(path.join(base, 'a'), path.join(base, 'b')), false);
+  assert.ok(!fs.existsSync(path.join(base, 'b')));
 });

@@ -8,17 +8,19 @@ const fs = require('fs');
 const path = require('path');
 const Normalize = require('./settings-ui/normalize');
 const TwitchAuth = require('./twitch-auth');
-const { DEFAULTS, createStore } = require('./settings');
+const { DEFAULTS, createStore, migrateDir } = require('./settings');
 const settingsStore = createStore(() => app.getPath('userData'));
 const ProcessGuard = require('./process-guard');
 
 const isDemo = process.argv.includes('--demo');
 
-// productName を付けても設定の保存先が変わらないよう、フォルダ名を固定する
-// （%APPDATA%\comment-overlay）
-app.setPath('userData', path.join(app.getPath('appData'), 'comment-overlay'));
+// 設定の保存先フォルダ名を固定する（%APPDATA%\anywhere-comment-overlay）。
+// 旧名（comment-overlay）のフォルダがあれば、設定とログイン情報を引き継ぐ
+const USER_DATA = path.join(app.getPath('appData'), 'anywhere-comment-overlay');
+migrateDir(path.join(app.getPath('appData'), 'comment-overlay'), USER_DATA);
+app.setPath('userData', USER_DATA);
 // 通知やタスクバーでのアプリの識別子（インストーラーの appId と合わせる）
-if (process.platform === 'win32') app.setAppUserModelId('io.github.nuxa.comment-overlay');
+if (process.platform === 'win32') app.setAppUserModelId('io.github.nuxa.anywhere-comment-overlay');
 
 // ---- 自動アップデート（インストーラー版のみ。GitHub Releases を見る） ----
 let autoUpdater = null;
@@ -89,7 +91,7 @@ function createOverlay() {
     hasShadow: false,
     alwaysOnTop: true,
     show: false,
-    title: 'comment-overlay',
+    title: 'AnywhereCommentOverlay',
     backgroundColor: '#00000000',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

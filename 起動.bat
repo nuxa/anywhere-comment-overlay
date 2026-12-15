@@ -1,5 +1,5 @@
 @echo off
-rem Double-click to start the comment overlay.
+rem Double-click to start Anywhere Comment Overlay.
 rem Runs "npm install" automatically only when needed (first run / package.json changed).
 cd /d "%~dp0"
 

@@ -40,7 +40,8 @@ test('main.jsのappIdとビルド設定のappIdが一致する', () => {
 
 test('設定の保存先フォルダ名を固定している（productName変更で設定が消えないように）', () => {
   const main = fs.readFileSync(path.join(root, 'src/main.js'), 'utf8');
-  assert.match(main, /setPath\('userData', path\.join\(app\.getPath\('appData'\), 'comment-overlay'\)\)/);
+  assert.match(main, /path\.join\(app\.getPath\('appData'\), 'anywhere-comment-overlay'\)/);
+  assert.match(main, /app\.setPath\('userData', USER_DATA\)/);
 });
 
 test('アプリ名は「どこでもコメントオーバーレイ」で統一し、exeのファイル名は英数字', () => {
@@ -49,4 +50,9 @@ test('アプリ名は「どこでもコメントオーバーレイ」で統一�
   assert.equal(pkg.build.nsis.shortcutName, 'どこでもコメントオーバーレイ');
   assert.match(pkg.build.executableName, /^[A-Za-z0-9_-]+$/);
   assert.match(pkg.build.artifactName, /^[A-Za-z0-9_${}.-]+$/);
+});
+
+test('インストール先フォルダ名は英数字のパッケージ名（anywhere-comment-overlay）になる', () => {
+  // 日本語の productName の場合、electron-builder は package.json の name をフォルダ名に使う
+  assert.equal(pkg.name, 'anywhere-comment-overlay');
 });

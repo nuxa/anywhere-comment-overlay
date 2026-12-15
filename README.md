@@ -10,7 +10,7 @@
 
 ## インストール
 
-1. [Releases](https://github.com/nuxa/comment-overlay/releases) から `AnywhereCommentOverlay-Setup-x.y.z.exe` をダウンロード
+1. [Releases](https://github.com/nuxa/anywhere-comment-overlay/releases) から `AnywhereCommentOverlay-Setup-x.y.z.exe` をダウンロード
 2. 実行してインストール
    - 「WindowsによってPCが保護されました」と出た場合は「詳細情報」→「実行」を押してください（個人開発でコード署名をしていないため表示されます）
 3. デスクトップの「どこでもコメントオーバーレイ」から起動
@@ -45,7 +45,7 @@
 - エモートの画像表示（BTTV・7TV・FFZ 対応）
 - 録画・配信のキャプチャに映さない
 
-設定は `%APPDATA%\comment-overlay` に保存されます。
+設定は `%APPDATA%\anywhere-comment-overlay` に保存されます。
 
 ## 注意
 

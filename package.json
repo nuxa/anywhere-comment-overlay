@@ -1,15 +1,15 @@
 {
-  "name": "comment-overlay",
+  "name": "anywhere-comment-overlay",
   "productName": "どこでもコメントオーバーレイ",
   "version": "0.3.0",
   "description": "ゲーム画面の上に配信チャットのコメントを右から左へ流す透過オーバーレイ（Twitch対応）",
   "main": "src/main.js",
   "author": "nuxa",
   "license": "MIT",
-  "homepage": "https://github.com/nuxa/comment-overlay",
+  "homepage": "https://github.com/nuxa/anywhere-comment-overlay",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nuxa/comment-overlay.git"
+    "url": "https://github.com/nuxa/anywhere-comment-overlay.git"
   },
   "scripts": {
     "start": "electron .",
@@ -26,7 +26,7 @@
     "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "io.github.nuxa.comment-overlay",
+    "appId": "io.github.nuxa.anywhere-comment-overlay",
     "productName": "どこでもコメントオーバーレイ",
     "artifactName": "AnywhereCommentOverlay-Setup-${version}.${ext}",
     "directories": {
@@ -63,7 +63,7 @@
       {
         "provider": "github",
         "owner": "nuxa",
-        "repo": "comment-overlay",
+        "repo": "anywhere-comment-overlay",
         "releaseType": "draft"
       }
     ],
