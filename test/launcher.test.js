@@ -21,3 +21,8 @@ test('起動.bat は Electron本体がなければダウンロードしてから
   assert.ok(download > 0, 'install.js を実行していない');
   assert.ok(launch > download, '起動より前にダウンロードしていない');
 });
+
+test('設定画面のCSSで hidden 属性が display 指定に負けない', () => {
+  const css = fs.readFileSync(path.join(root, 'src/settings-ui/settings.css'), 'utf8');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
