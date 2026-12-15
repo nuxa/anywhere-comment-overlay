@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>コメントオーバーレイ 設定</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<form id="f">
+  <h2>チャンネル</h2>
+  <label>Twitchチャンネル名（twitch.tv/ の後ろ）
+    <input name="channel" placeholder="例: stylishnoob4" autocomplete="off">
+  </label>
+
+  <h2>見た目</h2>
+  <label>コメントの透過率 <output data-for="transparencyPct"></output>%
+    <input type="range" name="transparencyPct" min="0" max="90" step="5">
+  </label>
+  <label>文字の大きさ <output data-for="fontSize"></output>px
+    <input type="range" name="fontSize" min="16" max="96" step="2">
+  </label>
+  <label>流れる速さ（画面を横切る秒数） <output data-for="durationSec"></output>秒
+    <input type="range" name="durationSec" min="2" max="15" step="0.5">
+  </label>
+  <label>同時に流す上限 <output data-for="maxOnScreen"></output>件
+    <input type="range" name="maxOnScreen" min="5" max="200" step="5">
+  </label>
+
+  <h2>流す範囲（HUD避け）</h2>
+  <p class="hint">設定画面を開いている間、ゲーム画面に紫の枠で範囲を表示します。</p>
+  <label>上の余白 <output data-for="topMarginPct"></output>%
+    <input type="range" name="topMarginPct" min="0" max="80" step="1">
+  </label>
+  <label>下の余白 <output data-for="bottomMarginPct"></output>%
+    <input type="range" name="bottomMarginPct" min="0" max="80" step="1">
+  </label>
+  <label>表示するモニター
+    <select name="display"></select>
+  </label>
+
+  <h2>エモート・フィルター</h2>
+  <label class="check"><input type="checkbox" name="showEmotes"> エモートを画像で表示</label>
+  <label class="check"><input type="checkbox" name="thirdPartyEmotes"> BTTV・7TV・FFZ のエモートも表示</label>
+  <label>NGワード（1行に1つ。含むコメントは流さない）
+    <textarea name="ngWords" rows="3"></textarea>
+  </label>
+
+  <h2>配信・安全</h2>
+  <label class="check"><input type="checkbox" name="hideFromCapture"> 録画・配信のキャプチャに映さない</label>
+  <label class="check"><input type="checkbox" name="autoStopForAntiCheat"> 下のゲームが起動したらオーバーレイを閉じる</label>
+  <label>対象のプロセス名（1行に1つ）
+    <textarea name="blockedProcesses" rows="3"></textarea>
+  </label>
+
+  <div class="buttons">
+    <button type="button" id="reset">初期値に戻す</button>
+    <button type="submit">保存して反映</button>
+  </div>
+  <p id="msg"></p>
+</form>
+<script src="settings.js"></script>
+</body>
+</html>
